@@ -31,6 +31,11 @@ export async function alphaRpc<T>(name: string, body: Record<string, unknown>): 
   if (!response.ok) throw new Error(`ALPHA_RPC_${name}_${response.status}`);
   return text ? JSON.parse(text) as T : undefined as T;
 }
+export async function alphaTableInsert(table: string, row: Record<string, unknown>) {
+  const { url, key } = serviceConfig();
+  const response = await fetch(`${url}/rest/v1/${table}`, { method: "POST", headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" }, body: JSON.stringify(row), signal: AbortSignal.timeout(15000), cache: "no-store" });
+  if (!response.ok) throw new Error(`ALPHA_TABLE_INSERT_${response.status}`);
+}
 
 export async function alphaOwner() {
   const supabase = await createClient();
