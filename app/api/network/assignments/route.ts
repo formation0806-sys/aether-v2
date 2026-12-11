@@ -1,0 +1,3 @@
+import { NextResponse } from "next/server";
+import { alphaRpc, authenticateContributor } from "@/lib/network/alpha-server";
+export async function POST(request: Request){const body=await request.json().catch(()=>null) as Record<string,unknown>|null;if(!body)return NextResponse.json({error:"Invalid assignment poll"},{status:400});try{const s=await authenticateContributor(body,"poll");const rows=await alphaRpc("alpha_https_poll",{p_session_id:body.sessionId,p_key_fingerprint:s.key_fingerprint,p_nonce:body.nonce});return NextResponse.json({assignments:rows||[]});}catch{return NextResponse.json({error:"Assignment poll rejected"},{status:403});}}

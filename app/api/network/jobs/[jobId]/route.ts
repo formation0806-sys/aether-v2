@@ -1,0 +1,6 @@
+import { NextResponse } from "next/server";
+import { alphaOwner, alphaRpc } from "@/lib/network/alpha-server";
+
+async function idOf(context: { params: Promise<{ jobId: string }> }) { const { jobId } = await context.params; if (!/^[A-Za-z0-9][A-Za-z0-9._-]{7,127}$/.test(jobId)) throw new Error("INVALID_JOB"); return jobId; }
+export async function GET(_request: Request, context: { params: Promise<{ jobId: string }> }) { const user=await alphaOwner(); if(!user)return NextResponse.json({error:"Authentication required"},{status:401}); try { const id=await idOf(context); const rows=await alphaRpc<Array<Record<string,unknown>>>("alpha_get_job",{p_job_id:id,p_account_id:user.id}); const row=rows?.[0]; if(!row)return NextResponse.json({error:"Job not found"},{status:404}); return NextResponse.json(row); } catch { return NextResponse.json({error:"Job status unavailable"},{status:503}); } }
+export async function DELETE(_request: Request, context: { params: Promise<{ jobId: string }> }) { const user=await alphaOwner(); if(!user)return NextResponse.json({error:"Authentication required"},{status:401}); try { const id=await idOf(context); await alphaRpc("alpha_cancel_job",{p_job_id:id,p_account_id:user.id}); return NextResponse.json({logical_job_id:id,state:"CANCELLED"}); } catch { return NextResponse.json({error:"Cancellation unavailable"},{status:409}); } }

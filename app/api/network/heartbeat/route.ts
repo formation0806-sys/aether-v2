@@ -1,0 +1,3 @@
+import { NextResponse } from "next/server";
+import { alphaRpc, authenticateContributor } from "@/lib/network/alpha-server";
+export async function POST(request: Request){const body=await request.json().catch(()=>null) as Record<string,unknown>|null;if(!body)return NextResponse.json({error:"Invalid heartbeat"},{status:400});try{const s=await authenticateContributor(body,"heartbeat");await alphaRpc("alpha_https_heartbeat",{p_session_id:body.sessionId,p_key_fingerprint:s.key_fingerprint,p_nonce:body.nonce,p_cpu_percent:body.cpuPercent,p_ram_mb:body.ramMb});return NextResponse.json({ok:true});}catch{return NextResponse.json({error:"Heartbeat rejected"},{status:403});}}

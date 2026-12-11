@@ -1,0 +1,3 @@
+import { NextResponse } from "next/server";
+import { alphaRpc, authenticateContributor } from "@/lib/network/alpha-server";
+export async function POST(request: Request){const body=await request.json().catch(()=>null) as Record<string,unknown>|null;if(!body)return NextResponse.json({error:"Invalid result"},{status:400});try{const s=await authenticateContributor(body,"result");await alphaRpc("alpha_https_submit_result",{p_session_id:body.sessionId,p_key_fingerprint:s.key_fingerprint,p_nonce:body.nonce,p_dispatch_id:body.dispatchId,p_job_id:body.jobId,p_node_id:s.node_id,p_result_digest:body.resultDigest,p_output:body.output});return NextResponse.json({ok:true});}catch{return NextResponse.json({error:"Result rejected"},{status:403});}}
